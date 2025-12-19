@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html class="dark" lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+    <title>FretFlow: Bandola Llanera</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/icon.png">
+    <meta name="theme-color" content="#000000">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#46ec13",
+                        "background-dark": "#0d150b",
+                        "surface-dark": "#1a2c15", 
+                        "fretboard": "#1e2b1a",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                    boxShadow: {
+                        "glow": "0 0 15px rgba(70, 236, 19, 0.5)",
+                        "fret": "0 2px 3px rgba(0,0,0,0.8)",
+                    },
+                    animation: {
+                      'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                },
+            },
+        }
+    </script>
+
+    <!-- Firebase Configuration (Global) -->
+    <script>
+      window.firebaseConfig = {
+        apiKey: "AIzaSyCCqiFaCNrsFVvRETsCetqDln9G0QQ1hpA",
+        authDomain: "fretflow-bandolallanera-fb2ea.firebaseapp.com",
+        projectId: "fretflow-bandolallanera-fb2ea",
+        storageBucket: "fretflow-bandolallanera-fb2ea.firebasestorage.app",
+        messagingSenderId: "837647836362",
+        appId: "1:837647836362:web:f9bb3e7f1eed84f72d8033",
+        measurementId: "G-E0K91JN6D8"
+      };
+    </script>
+
+    <style>
+        body { min-height: 100dvh; background-color: #0d150b; overscroll-behavior: none; }
+        
+        /* Realistic Ebony Texture (Dark Wood) */
+        .ebony-texture { 
+            background-color: #1a1816; 
+            background-image: url("https://www.transparenttextures.com/patterns/black-linen.png"); 
+        }
+
+        /* Realistic Bone Nut */
+        .nut-bone {
+            background-color: #e6dfd5;
+            background-image: linear-gradient(0deg, rgba(0,0,0,0.05) 0%, transparent 100%);
+            border-bottom: 2px solid #c7c0b5;
+        }
+
+        /* Realistic Silver Fret Wire */
+        .fret-silver {
+            background: linear-gradient(180deg, #525252 0%, #d4d4d4 40%, #ffffff 50%, #d4d4d4 60%, #525252 100%);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.6);
+        }
+        
+        /* Realistic Strings */
+        .string-nylon { 
+            background: linear-gradient(90deg, rgba(255,255,255,0.3), rgba(255,255,255,0.9) 40%, rgba(255,255,255,0.9) 60%, rgba(255,255,255,0.3));
+            box-shadow: 0 0 1px rgba(255,255,255,0.2);
+        }
+        .string-wound-gold { 
+            /* Copper/Gold winding effect */
+            background: repeating-linear-gradient(0deg, #6d4c41, #a1887f 1px, #d7ccc8 2px, #6d4c41 2px);
+            box-shadow: 1px 0 3px rgba(0,0,0,0.5);
+        }
+        
+        /* Prevent text selection on game elements */
+        .select-none { user-select: none; -webkit-user-select: none; }
+        
+        /* Tap Highlight removal for mobile game feel */
+        * { -webkit-tap-highlight-color: transparent; }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://esm.sh/@google/genai@^1.34.0",
+    "react": "https://esm.sh/react@^19.2.3",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react-dom": "https://esm.sh/react-dom@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "tone": "https://esm.sh/tone@^15.0.4",
+    "firebase/app": "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js",
+    "firebase/auth": "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js",
+    "firebase/analytics": "https://www.gstatic.com/firebasejs/12.7.0/firebase-analytics.js",
+    "firebase/": "https://esm.sh/firebase@^12.7.0/"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="bg-background-dark font-display text-white antialiased overflow-hidden">
+    <div id="root" class="h-screen w-screen flex flex-col"></div>
+    
+    <!-- Firebase Initialization Module -->
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+      import { getAuth } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+      import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-analytics.js";
+    
+      const firebaseConfig = {
+        apiKey: "AIzaSyCCqiFaCNrsFVvRETsCetqDln9G0QQ1hpA",
+        authDomain: "fretflow-bandolallanera-fb2ea.firebaseapp.com",
+        projectId: "fretflow-bandolallanera-fb2ea",
+        storageBucket: "fretflow-bandolallanera-fb2ea.firebasestorage.app",
+        messagingSenderId: "837647836362",
+        appId: "1:837647836362:web:f9bb3e7f1eed84f72d8033",
+        measurementId: "G-E0K91JN6D8"
+      };
+    
+      // Inicializar Firebase
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const analytics = getAnalytics(app);
+      
+      console.log("Firebase 12.7.0 inicializado correctamente en HTML");
+    </script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
